@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.teacher/
+.env*
+*.zip
+*.bundle
+*.log
+QUALIFICATION.md
