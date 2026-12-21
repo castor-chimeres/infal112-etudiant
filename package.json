@@ -1,0 +1,23 @@
+{
+  "name": "guildops-si",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run build && node --test",
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "private": true,
+  "dependencies": {
+    "fastify": "5.12.10",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "typescript": "5.9.3"
+  }
+}

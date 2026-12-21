@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: example-guildops-a
+  namespace: argocd
+spec:
+  sourceRepos:
+    - git://git-source.git-source.svc.cluster.local:9418/platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: j1-config-a
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ''
+      kind: Service
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute

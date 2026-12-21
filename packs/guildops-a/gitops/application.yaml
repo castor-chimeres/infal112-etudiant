@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: guildops-a
+  namespace: argocd
+spec:
+  project: example-guildops-a
+  source:
+    repoURL: git://git-source.git-source.svc.cluster.local:9418/platform.git
+    targetRevision: main
+    path: examples/guildops-a/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: j1-config-a
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

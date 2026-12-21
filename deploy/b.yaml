@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guildops
+  namespace: j1-config-b
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: guildops
+  template:
+    metadata:
+      labels:
+        app: guildops
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: api
+        image: localhost:5000/guildops-si@sha256:1aa02a92d698ba52bab70b1ff681b59812b009333f15ce5f024cc89c74a21a36
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        ports:
+        - containerPort: 3000
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        env:
+        - name: MARKER
+          value: B
+        - name: PGHOST
+          valueFrom:
+            secretKeyRef:
+              name: pcl-postgres-b
+              key: PGHOST
+        - name: PGPORT
+          valueFrom:
+            secretKeyRef:
+              name: pcl-postgres-b
+              key: PGPORT
+        - name: PGDATABASE
+          valueFrom:
+            secretKeyRef:
+              name: pcl-postgres-b
+              key: PGDATABASE
+        - name: PGUSER
+          valueFrom:
+            secretKeyRef:
+              name: pcl-postgres-b
+              key: PGUSER
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: pcl-postgres-b
+              key: PGPASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: guildops
+  namespace: j1-config-b
+spec:
+  selector:
+    app: guildops
+  ports:
+  - port: 80
+    targetPort: 3000
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: guildops
+  namespace: j1-config-b
+spec:
+  parentRefs:
+  - name: shared
+    namespace: pcl-gateway
+    sectionName: http
+  hostnames:
+  - guildops-b.demo.localtest.me
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api
+    backendRefs:
+    - name: guildops
+      port: 80

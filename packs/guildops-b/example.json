@@ -1,0 +1,13 @@
+{
+  "name": "guildops-b",
+  "type": "example",
+  "defaultEnabled": false,
+  "requiresModules": [
+    "postgres",
+    "gateway",
+    "registry"
+  ],
+  "upstreamArtifacts": [],
+  "profiles": [],
+  "description": "GuildOps b"
+}
